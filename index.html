@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#050d1a" media="(prefers-color-scheme: dark)"/>
+<meta name="theme-color" content="#dff0ff" media="(prefers-color-scheme: light)"/>
+<title>Kiddo Services</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+
+/* AUTO DARK/LIGHT MODE */
+:root {
+  --bg:#dff0ff;--bg2:#c8e6fa;--card:rgba(255,255,255,0.88);
+  --border:rgba(0,150,220,0.22);--text:#0a1628;--sub:#2264a0;
+  --accent:#0077cc;--accent2:#0040bb;--gold:#d4a000;--nav:#d0e8ff;
+  --input:rgba(200,230,255,0.8);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#050d1a;--bg2:#0a1628;--card:rgba(10,25,50,0.85);
+    --border:rgba(0,200,255,0.2);--text:#e8f4ff;--sub:#7ab8d4;
+    --accent:#00c8ff;--accent2:#0057ff;--gold:#f5c842;--nav:#06111f;
+    --input:rgba(0,30,60,0.7);
+  }
+}
+/* MANUAL OVERRIDE */
+.force-dark {
+  --bg:#050d1a;--bg2:#0a1628;--card:rgba(10,25,50,0.85);
+  --border:rgba(0,200,255,0.2);--text:#e8f4ff;--sub:#7ab8d4;
+  --accent:#00c8ff;--accent2:#0057ff;--gold:#f5c842;--nav:#06111f;
+  --input:rgba(0,30,60,0.7);
+}
+.force-light {
+  --bg:#dff0ff;--bg2:#c8e6fa;--card:rgba(255,255,255,0.88);
+  --border:rgba(0,150,220,0.22);--text:#0a1628;--sub:#2264a0;
+  --accent:#0077cc;--accent2:#0040bb;--gold:#d4a000;--nav:#d0e8ff;
+  --input:rgba(200,230,255,0.8);
+}
+
+body{font-family:'Arial Black',Arial,sans-serif;background:var(--bg);color:var(--text);
+  max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;transition:all .4s;}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.bubble{position:fixed;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.15),rgba(0,180,255,.02));
+  border:1px solid rgba(0,200,255,.1);animation:float linear infinite;
+  pointer-events:none;z-index:0;}
+.bg-grad{position:fixed;inset:0;
+  background:radial-gradient(ellipse at 15% 15%,rgba(0,100,200,.14) 0%,transparent 55%),
+             radial-gradient(ellipse at 85% 85%,rgba(0,50,150,.10) 0%,transparent 55%);
+  pointer-events:none;z-index:0;}
+
+#toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);
+  padding:11px 22px;border-radius:16px;border:1px solid;
+  font-weight:700;font-size:13px;z-index:9999;white-space:nowrap;
+  backdrop-filter:blur(20px);display:none;animation:slideUp .3s ease;}
+
+header{position:sticky;top:0;z-index:100;background:var(--nav);
+  backdrop-filter:blur(30px);padding:13px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 4px 30px rgba(0,0,0,.15);}
+.logo-name{font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:18px;
+  color:var(--accent);letter-spacing:1px;}
+.logo-sub{font-size:9px;color:var(--sub);letter-spacing:2px;}
+.header-right{display:flex;gap:8px;align-items:center;}
+.prem-badge{background:linear-gradient(135deg,var(--gold),#ff9900);
+  border-radius:20px;padding:5px 12px;font-size:11px;font-weight:700;color:#000;}
+.avatar-sm{width:38px;height:38px;border-radius:50%;overflow:hidden;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;cursor:pointer;border:2px solid var(--accent);}
+.avatar-sm img{width:100%;height:100%;object-fit:cover;}
+.conn-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;border-radius:12px;padding:8px 14px;
+  font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;}
+
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;background:var(--nav);
+  backdrop-filter:blur(30px);border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;padding:8px 0 18px;z-index:100;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 14px;border-radius:14px;border:none;
+  background:transparent;cursor:pointer;font-family:inherit;
+  font-size:10px;font-weight:600;color:var(--sub);transition:all .2s;}
+.nav-btn.active{background:rgba(0,200,255,.18);color:var(--accent);}
+.nav-btn span{font-size:20px;}
+
+.tab{display:none;padding:16px 16px 100px;position:relative;z-index:2;animation:slideUp .32s ease;}
+.tab.active{display:block;}
+
+.search-box{display:flex;align-items:center;
+  background:var(--input);border:1px solid var(--border);
+  border-radius:14px;padding:12px 14px;margin-bottom:18px;}
+.search-box input{flex:1;background:none;border:none;outline:none;
+  color:var(--text);font-size:14px;font-family:inherit;}
+.search-box input::placeholder{color:var(--sub);}
+
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.sec-title{font-weight:700;font-size:16px;color:var(--text);}
+.see-all{font-size:12px;color:var(--accent);font-weight:700;cursor:pointer;}
+
+.featured-wrap{position:relative;height:215px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:6px;}
+.feat-card{position:absolute;width:116px;border-radius:16px;overflow:hidden;
+  border:2px solid var(--border);cursor:pointer;transition:all .5s cubic-bezier(.4,0,.2,1);}
+.feat-card img{width:100%;height:158px;object-fit:cover;display:block;}
+.feat-label{text-align:center;padding:5px 0;font-size:11px;font-weight:700;}
+.dots{display:flex;justify-content:center;gap:6px;margin-bottom:20px;margin-top:6px;}
+.dot{height:6px;border-radius:3px;background:var(--border);transition:all .3s;cursor:pointer;}
+.dot.active{background:var(--accent);}
+
+.plat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:22px;}
+.plat-btn{background:var(--card);backdrop-filter:blur(16px);
+  border:1px solid rgba(0,200,255,.2);border-radius:14px;
+  padding:11px 4px;cursor:pointer;text-align:center;transition:all .2s;}
+.plat-btn:hover{transform:scale(1.07);}
+.plat-icon{font-size:20px;display:block;margin-bottom:3px;}
+.plat-label{font-size:8px;font-weight:700;}
+
+.glass-card{background:var(--card);backdrop-filter:blur(18px);
+  border:1px solid var(--border);border-radius:18px;}
+
+.ads-banner{padding:15px;margin-bottom:20px;
+  background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(255,120,0,.05));
+  border:1px solid rgba(245,200,66,.4);border-radius:18px;
+  display:flex;align-items:center;justify-content:space-between;}
+.ads-title{font-weight:700;color:var(--gold);font-size:14px;}
+.ads-sub{font-size:11px;color:var(--sub);margin-top:2px;}
+.ads-btn{background:linear-gradient(135deg,var(--gold),#ff9900);color:#000;
+  border:none;border-radius:12px;padding:8px 14px;font-weight:700;
+  font-size:12px;cursor:pointer;font-family:inherit;}
+
+.socials-row{display:flex;gap:9px;margin-bottom:16px;}
+.social-btn{flex:1;background:rgba(255,255,255,.05);
+  border-radius:14px;padding:10px 4px;text-align:center;
+  text-decoration:none;font-size:10px;font-weight:700;
+  transition:all .2s;cursor:pointer;border:1px solid rgba(255,255,255,.1);}
+.social-btn:hover{transform:scale(1.05);}
+.social-icon{font-size:18px;display:block;margin-bottom:3px;}
+
+.filter-row{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;}
+.filter-row::-webkit-scrollbar{display:none;}
+.pill{border-radius:20px;padding:7px 12px;border:1px solid;
+  font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+  background:var(--card);font-family:inherit;transition:all .2s;}
+
+.game-card{display:flex;align-items:center;gap:12px;padding:13px;
+  border-radius:16px;border:1px solid var(--border);
+  background:var(--card);backdrop-filter:blur(18px);margin-bottom:10px;}
+.game-img{width:56px;height:76px;border-radius:10px;object-fit:cover;
+  border:1px solid var(--border);flex-shrink:0;}
+.game-title{font-weight:700;font-size:13px;color:var(--text);
+  margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.game-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.game-tag{border-radius:8px;padding:2px 8px;font-size:9px;font-weight:700;border:1px solid;}
+.game-size{font-size:9px;color:var(--sub);}
+.game-rating{font-size:9px;color:var(--gold);}
+.dl-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;border-radius:12px;padding:9px 12px;
+  font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;
+  flex-shrink:0;transition:all .2s;}
+
+.center-view{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;min-height:60vh;text-align:center;}
+.big-btn{border:none;border-radius:14px;padding:13px 28px;
+  font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;
+  transition:all .2s;display:inline-block;}
+
+.profile-card{padding:22px;text-align:center;margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(0,200,255,.08),rgba(0,87,255,.05));}
+.avatar-lg{width:80px;height:80px;border-radius:50%;overflow:hidden;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;margin:0 auto 12px;position:relative;
+  border:3px solid var(--accent);}
+.avatar-lg img{width:100%;height:100%;object-fit:cover;}
+.edit-btn{position:absolute;bottom:0;right:-4px;width:28px;height:28px;
+  border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;cursor:pointer;font-size:13px;display:flex;
+  align-items:center;justify-content:center;}
+.profile-name{font-weight:700;font-size:20px;color:var(--text);}
+.profile-email{font-size:12px;color:var(--sub);margin:4px 0 12px;}
+.prem-badge-lg{display:inline-flex;align-items:center;gap:6px;
+  border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:14px;}
+.stat-card{padding:12px 8px;text-align:center;border-radius:16px;
+  border:1px solid var(--border);background:var(--card);}
+.stat-val{font-weight:700;font-size:14px;color:var(--accent);}
+.stat-lbl{font-size:9px;color:var(--sub);margin-top:2px;}
+.opt-row{display:flex;align-items:center;gap:12px;padding:14px 16px;
+  border-radius:16px;border:1px solid var(--border);background:var(--card);
+  cursor:pointer;margin-bottom:9px;transition:all .2s;}
+.opt-row:hover{transform:scale(1.02);}
+.opt-label{flex:1;font-weight:600;font-size:14px;}
+.opt-arrow{color:var(--sub);font-size:20px;}
+.socials-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.social-card{border:1px solid;border-radius:14px;padding:13px;
+  text-align:center;text-decoration:none;font-size:12px;font-weight:700;
+  background:rgba(255,255,255,.04);transition:all .2s;cursor:pointer;display:block;}
+.footer-txt{text-align:center;margin-top:20px;font-size:11px;color:var(--sub);}
+
+.setting-row{display:flex;justify-content:space-between;align-items:center;
+  padding:14px 0;border-bottom:1px solid var(--border);}
+.setting-lbl{font-weight:600;font-size:14px;color:var(--text);}
+.setting-sub{font-size:11px;color:var(--sub);margin-top:2px;}
+.toggle{width:50px;height:26px;border-radius:13px;position:relative;
+  cursor:pointer;transition:all .3s;}
+.toggle-thumb{position:absolute;top:3px;width:20px;height:20px;
+  border-radius:50%;background:#fff;transition:all .3s;}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);
+  backdrop-filter:blur(10px);z-index:500;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--bg2);border:1px solid var(--border);
+  border-radius:24px 24px 0 0;padding:26px;width:100%;max-width:430px;
+  max-height:88vh;overflow-y:auto;animation:slideUp .32s ease;}
+.modal-handle{width:40px;height:5px;border-radius:3px;background:var(--border);
+  margin:0 auto 18px;cursor:pointer;}
+.modal-title{font-weight:900;font-size:17px;text-align:center;margin-bottom:6px;letter-spacing:1px;}
+.modal-sub{font-size:13px;text-align:center;color:var(--sub);margin-bottom:20px;line-height:1.6;}
+.modal-foot{font-size:11px;text-align:center;color:var(--sub);margin-top:16px;}
+
+.google-btn{display:flex;align-items:center;gap:10px;background:#fff;
+  border:1px solid #ddd;border-radius:16px;padding:14px 28px;margin:0 auto;
+  font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.15);
+  font-family:inherit;color:#333;transition:all .2s;}
+.google-btn:hover{box-shadow:0 6px 24px rgba(0,0,0,.2);transform:scale(1.02);}
+
+.feature-box{border-radius:16px;padding:14px;margin-bottom:14px;border:1px solid;}
+.feature-txt{font-size:13px;margin-bottom:5px;}
+.price{font-size:32px;font-weight:900;text-align:center;margin-bottom:4px;}
+.price-sub{font-size:13px;color:var(--sub);text-align:center;margin-bottom:18px;}
+.dl-modal-img{width:100px;height:132px;border-radius:14px;display:block;
+  margin:0 auto 14px;object-fit:cover;border:2px solid var(--accent);}
+.dl-btns{display:flex;gap:10px;}
+
+.pay-btn{display:flex;align-items:center;justify-content:center;gap:10px;
+  border:none;border-radius:14px;padding:14px;font-weight:700;font-size:14px;
+  cursor:pointer;font-family:inherit;margin-bottom:10px;width:100%;transition:all .2s;}
+.pay-btn:hover{filter:brightness(1.1);transform:scale(1.02);}
+
+.avatar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px;}
+.av-option{aspect-ratio:1;border-radius:14px;background:var(--card);
+  border:2px solid var(--border);display:flex;align-items:center;
+  justify-content:center;font-size:26px;cursor:pointer;transition:all .2s;}
+.av-option.selected{border-color:var(--accent);transform:scale(1.1);}
+.edit-input{width:100%;background:var(--input);border:1px solid var(--border);
+  border-radius:14px;padding:13px;font-size:14px;color:var(--text);
+  font-family:inherit;outline:none;margin-bottom:4px;}
+.char-count{font-size:10px;color:var(--sub);text-align:right;margin-bottom:16px;}
+
+.theme-indicator{font-size:10px;color:var(--sub);text-align:center;padding:6px;
+  background:var(--card);border-radius:10px;margin-bottom:4px;}
+</style>
+</head>
+<body>
+
+<div class="bg-grad"></div>
+<div class="bubble" style="left:8%;top:15%;width:22px;height:22px;opacity:.1;animation-duration:8s;"></div>
+<div class="bubble" style="left:85%;top:25%;width:16px;height:16px;opacity:.08;animation-duration:11s;animation-delay:2s;"></div>
+<div class="bubble" style="left:15%;top:65%;width:28px;height:28px;opacity:.09;animation-duration:9s;animation-delay:4s;"></div>
+<div class="bubble" style="left:75%;top:70%;width:14px;height:14px;opacity:.07;animation-duration:13s;animation-delay:1s;"></div>
+
+<div id="toast"></div>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button onclick="openModal('settings')" style="background:none;border:none;cursor:pointer;font-size:24px;color:var(--text);">☰</button>
+    <div>
+      <div class="logo-name">KIDDO</div>
+      <div class="logo-sub">SERVICES</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="prem-badge" id="prem-header" style="display:none;">👑 Premium</div>
+    <div id="avatar-header" class="avatar-sm" onclick="setTab('profile')" style="display:none;">
+      <span id="avatar-emoji">🎮</span>
+    </div>
+    <button id="conn-header" class="conn-btn" onclick="openModal('login')">Connexion</button>
+  </div>
+</header>
+
+<!-- HOME -->
+<div class="tab active" id="tab-home">
+  <div class="search-box">
+    <span style="color:var(--sub);font-size:16px;margin-right:8px;">🔍</span>
+    <input type="text" placeholder="Rechercher jeux, émulateurs..." id="search-home" oninput="handleSearch(this.value)"/>
+    <span style="font-size:16px;color:var(--accent);cursor:pointer;">🎙️</span>
+  </div>
+  <div class="sec-hdr">
+    <span class="sec-title">🔥 Jeux Vedettes</span>
+    <span class="see-all" onclick="setTab('games')">Voir tout →</span>
+  </div>
+  <div class="featured-wrap" id="featured-wrap"></div>
+  <div class="dots" id="feat-dots"></div>
+  <div class="sec-title" style="margin-bottom:12px;">🎮 Plateformes</div>
+  <div class="plat-grid" id="plat-grid"></div>
+  <div class="ads-banner" id="ads-banner">
+    <div>
+      <div class="ads-title">🚫 Supprimer les pubs</div>
+      <div class="ads-sub">Paiement unique • 5 000 F</div>
+    </div>
+    <button class="ads-btn" onclick="handleNoAdsClick()">Activer</button>
+  </div>
+  <div class="sec-title" style="color:var(--sub);font-size:12px;letter-spacing:1px;margin-bottom:10px;">NOUS SUIVRE</div>
+  <div class="socials-row" id="socials-row"></div>
+</div>
+
+<!-- GAMES -->
+<div class="tab" id="tab-games">
+  <div class="search-box">
+    <span style="color:var(--sub);font-size:16px;margin-right:8px;">🔍</span>
+    <input type="text" placeholder="Rechercher..." id="search-games" oninput="renderGames()"/>
+  </div>
+  <div class="filter-row" id="filter-row"></div>
+  <div id="games-list"></div>
+</div>
+
+<!-- LIBRARY -->
+<div class="tab" id="tab-library">
+  <div class="center-view" id="lib-content"></div>
+</div>
+
+<!-- PROFILE -->
+<div class="tab" id="tab-profile">
+  <div id="profile-content"></div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="setTab('home')"><span>🏠</span>Accueil</button>
+  <button class="nav-btn" id="nav-games" onclick="setTab('games')"><span>🎮</span>Jeux</button>
+  <button class="nav-btn" id="nav-library" onclick="setTab('library')"><span>📚</span>Biblio</button>
+  <button class="nav-btn" id="nav-profile" onclick="setTab('profile')"><span>👤</span>Profil</button>
+</nav>
+
+<!-- MODAL LOGIN -->
+<div class="modal-overlay" id="modal-login" onclick="closeModalOnBg(event,'modal-login')">
+  <div class="modal-sheet">
+    <div class="modal-handle" onclick="closeModal('modal-login')"></div>
+    <div style="text-align:center;font-size:52px;margin-bottom:12px;">🎮</div>
+    <div class="modal-title" style="color:var(--accent);">KIDDO SERVICES</div>
+    <div class="modal-sub">Connecte-toi pour tout accéder gratuitement</div>
+    <button class="google-btn" onclick="startGoogleLogin()">
+      <svg width="20" height="20" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Se connecter avec Google
+    </button>
+    <div class="modal-foot">En continuant tu acceptes nos CGU</div>
+  </div>
+</div>
+
+<!-- MODAL SUBSCRIBE -->
+<div class="modal-overlay" id="modal-subscribe" onclick="closeModalOnBg(event,'modal-subscribe')">
+  <div class="modal-sheet">
+    <div class="modal-handle" onclick="closeModal('modal-subscribe')"></div>
+    <div style="text-align:center;font-size:52px;margin-bottom:12px;">👑</div>
+    <div class="modal-title" style="color:var(--gold);">ABONNEMENT PREMIUM</div>
+    <div class="modal-sub">Accès illimité à tous les jeux & émulateurs</div>
+    <div class="feature-box" style="border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.08);">
+      <div class="feature-txt">✅ PSP, PS2, PS3, PS Vita</div>
+      <div class="feature-txt">✅ Nintendo Wii & Switch</div>
+      <div class="feature-txt">✅ Jeux PC complets</div>
+      <div class="feature-txt">✅ Cloud Gaming</div>
+      <div class="feature-txt">✅ Tous les émulateurs</div>
+      <div class="feature-txt">✅ Mises à jour hebdomadaires</div>
+    </div>
+    <div class="price" style="color:var(--gold);">500 F <span style="font-size:14px;color:var(--sub);">/mois</span></div>
+    <div style="margin-top:16px;">
+      <button class="pay-btn" onclick="payWith('wave')" style="background:linear-gradient(135deg,#1BA8FF,#0066CC);color:#fff;">💛 Payer avec Wave</button>
+      <button class="pay-btn" onclick="payWith('orange')" style="background:linear-gradient(135deg,#FF6B00,#FF4500);color:#fff;">🟠 Payer avec Orange Money</button>
+      <button class="pay-btn" onclick="payWith('mtn')" style="background:linear-gradient(135deg,#FFD700,#FFA500);color:#000;">🟡 Payer avec MTN Money</button>
+      <button class="pay-btn" onclick="payWith('card')" style="background:linear-gradient(135deg,#2C3E50,#3498DB);color:#fff;">💳 Payer par Carte Bancaire</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NO ADS -->
+<div class="modal-overlay" id="modal-noads" onclick="closeModalOnBg(event,'modal-noads')">
+  <div class="modal-sheet">
+    <div class="modal-handle" onclick="closeModal('modal-noads')"></div>
+    <div style="text-align:center;font-size:52px;margin-bottom:12px;">🚫</div>
+    <div class="modal-title" style="color:#ff6b00;">SANS PUBLICITÉS</div>
+    <div class="modal-sub">Profite de l'app sans aucune pub, pour toujours !</div>
+    <div class="price" style="color:#ff6b00;">5 000 F</div>
+    <div class="price-sub">Paiement unique — Définitif à vie</div>
+    <button class="pay-btn" onclick="payWith('wave')" style="background:linear-gradient(135deg,#1BA8FF,#0066CC);color:#fff;">💛 Payer avec Wave</button>
+    <button class="pay-btn" onclick="payWith('orange')" style="background:linear-gradient(135deg,#FF6B00,#FF4500);color:#fff;">🟠 Payer avec Orange Money</button>
+    <button class="pay-btn" onclick="payWith('mtn')" style="background:linear-gradient(135deg,#FFD700,#FFA500);color:#000;">🟡 Payer avec MTN Money</button>
+    <button class="pay-btn" onclick="payWith('card')" style="background:linear-gradient(135deg,#2C3E50,#3498DB);color:#fff;">💳 Payer par Carte Bancaire</button>
+  </div>
+</div>
+
+<!-- MODAL DOWNLOAD -->
+<div class="modal-overlay" id="modal-download" onclick="closeModalOnBg(event,'modal-download')">
+  <div class="modal-sheet">
+    <div class="modal-handle" onclick="closeModal('modal-download')"></div>
+    <img id="dl-img" class="dl-modal-img" src="" alt="game"/>
+    <div class="modal-title" id="dl-title" style="color:var(--text);font-size:16px;font-family:inherit;"></div>
+    <div class="modal-sub" id="dl-info"></div>
+    <div class="dl-btns">
+      <button class="big-btn" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;flex:1;" onclick="confirmDownload()">⬇️ Télécharger</button>
+      <button class="big-btn" style="background:var(--card);color:var(--text);border:1px solid var(--border);flex:1;" onclick="closeModal('modal-download')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SETTINGS -->
+<div class="modal-overlay" id="modal-settings" onclick="closeModalOnBg(event,'modal-settings')">
+  <div class="modal-sheet">
+    <div class="modal-handle" onclick="closeModal('modal-settings')"></div>
+    <div class="modal-title" style="color:var(--accent);">⚙️ PARAMÈTRES</div>
+    <div class="theme-indicator" id="theme-indicator">🔄 Mode automatique (suit le système)</div>
+    <div class="setting-row">
+      <div><div class="setting-lbl">Mode d'affichage</div><div class="setting-sub" id="theme-sub">Automatique 🔄</div></div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="setTheme('auto')" id="btn-auto" style="border-radius:10px;padding:6px 10px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;font-size:11px;font-weight:700;">Auto</button>
+        <button onclick="setTheme('light')" id="btn-light" style="border-radius:10px;padding:6px 10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:11px;font-weight:700;">☀️</button>
+        <button onclick="setTheme('dark')" id="btn-dark" style="border-radius:10px;padding:6px 10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:11px;font-weight:700;">🌙</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-lbl">Abonnement</div><div class="setting-sub" id="sub-setting-sub">500 F/mois</div></div>
+      <div id="sub-setting-val" style="font-weight:700;font-size:12px;color:var(--gold);">Acheter</div>
+    </div>
+    <div class="setting-row" style="border:none;">
+      <div><div class="setting-lbl">Sans publicités</div><div class="setting-sub" id="noads-setting-sub">5 000 F unique</div></div>
+      <div id="noads-setting-val" style="font-weight:700;font-size:12px;color:#ff6b00;">Acheter</div>
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:11px;color:var(--sub);">Kiddo Services v1.0 — Propriétaire : Kiddo<br>GAME Lv-UP © 2025</div>
+  </div>
+</div>
+
+<!-- MODAL EDIT PROFILE -->
+<div class="modal-overlay" id="modal-edit" onclick="closeModalOnBg(event,'modal-edit')">
+  <div class="modal-sheet">
+    <div class="modal-handle" onclick="closeModal('modal-edit')"></div>
+    <div class="modal-title" style="color:var(--accent);">✏️ MODIFIER LE PROFIL</div>
+    <div id="av-preview" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 16px;border:3px solid var(--accent);overflow:hidden;"></div>
+    <div style="font-size:11px;color:var(--sub);margin-bottom:10px;letter-spacing:1px;font-weight:700;">CHOISIR UN AVATAR</div>
+    <div class="avatar-grid" id="avatar-grid"></div>
+    <div style="font-size:11px;color:var(--sub);margin-bottom:8px;letter-spacing:1px;font-weight:700;">NOM D'AFFICHAGE</div>
+    <input class="edit-input" id="edit-name" maxlength="30" placeholder="Ton pseudo..." oninput="document.getElementById('char-count').textContent=this.value.length+'/30'"/>
+    <div class="char-count" id="char-count">0/30</div>
+    <button class="big-btn" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;width:100%;" onclick="saveProfile()">✅ Sauvegarder</button>
+  </div>
+</div>
+
+<!-- MODAL DELETE -->
+<div class="modal-overlay" id="modal-delete" onclick="closeModalOnBg(event,'modal-delete')">
+  <div class="modal-sheet">
+    <div class="modal-handle" onclick="closeModal('modal-delete')"></div>
+    <div style="text-align:center;font-size:52px;margin-bottom:12px;">⚠️</div>
+    <div class="modal-title" style="color:#ff2222;">SUPPRIMER LE COMPTE</div>
+    <div class="modal-sub">Cette action est <strong style="color:#ff4444;">irréversible</strong>. Toutes tes données seront perdues.</div>
+    <div style="background:rgba(255,34,34,.08);border:1px solid #ff222244;border-radius:14px;padding:12px;margin-bottom:20px;font-size:12px;color:#ff6666;text-align:center;">❗ Ton abonnement ne sera pas remboursé.</div>
+    <div style="display:flex;gap:10px;">
+      <button class="big-btn" style="flex:1;background:var(--card);color:var(--text);border:1px solid var(--border);" onclick="closeModal('modal-delete')">Annuler</button>
+      <button class="big-btn" style="flex:1;background:linear-gradient(135deg,#ff2222,#cc0000);color:#fff;" onclick="handleDeleteAccount()">🗑️ Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────
+const AVATARS=['🎮','👾','🕹️','🦊','🐉','🦁','🤖','👻','🎯','🔥'];
+const PLATFORMS=[
+  {id:'psp',label:'PSP',icon:'🎮',color:'#00c8ff'},
+  {id:'ps2',label:'PS2',icon:'🕹️',color:'#0057ff'},
+  {id:'ps3',label:'PS3',icon:'🎮',color:'#004fcc'},
+  {id:'psvita',label:'PSVita',icon:'📱',color:'#3b00cc'},
+  {id:'wii',label:'Wii',icon:'🕹️',color:'#e03ca0'},
+  {id:'switch',label:'Switch',icon:'🎮',color:'#e0003c'},
+  {id:'pc',label:'PC',icon:'💻',color:'#00cc88'},
+  {id:'cloud',label:'Cloud',icon:'☁️',color:'#00aaff'},
+  {id:'emu',label:'Émulateurs',icon:'⚙️',color:'#ff8800'},
+  {id:'mobile',label:'Mobile',icon:'📲',color:'#aa00ff'},
+];
+const GAMES={
+  psp:[
+    {title:'God of War: Chains of Olympus',size:'800MB',rating:4.8,img:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a5/God_of_War_-_Chains_of_Olympus_cover.jpg/220px-God_of_War_-_Chains_of_Olympus_cover.jpg'},
+    {title:'Crisis Core: FF VII',size:'1.2GB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/en/thumb/e/e4/Crisis_Core_-_Final_Fantasy_VII_cover.jpg/220px-Crisis_Core_-_Final_Fantasy_VII_cover.jpg'},
+    {title:'Tekken 6',size:'1.5GB',rating:4.7,img:'https://upload.wikimedia.org/wikipedia/en/thumb/b/bb/Tekken6cover.png/220px-Tekken6cover.png'},
+    {title:'GTA: Liberty City Stories',size:'900MB',rating:4.6,img:'https://upload.wikimedia.org/wikipedia/en/thumb/d/db/GTA_Liberty_City_Stories.jpg/220px-GTA_Liberty_City_Stories.jpg'},
+  ],
+  ps2:[
+    {title:'DBZ: Budokai 3',size:'3.2GB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a1/Dragon_Ball_Z_Budokai_3_cover.jpg/220px-Dragon_Ball_Z_Budokai_3_cover.jpg'},
+    {title:'GTA: San Andreas',size:'4.7GB',rating:5.0,img:'https://upload.wikimedia.org/wikipedia/en/thumb/1/1a/GTA_San_Andreas_box_art.jpg/220px-GTA_San_Andreas_box_art.jpg'},
+    {title:'Kingdom Hearts',size:'3.8GB',rating:4.8,img:'https://upload.wikimedia.org/wikipedia/en/thumb/4/4c/Kingdom_Hearts_PS2_Box_Art_PAL.jpg/220px-Kingdom_Hearts_PS2_Box_Art_PAL.jpg'},
+    {title:'Naruto: Ultimate Ninja 5',size:'3.1GB',rating:4.7,img:'https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Naruto_-_Ultimate_Ninja_5_Coverart.png/220px-Naruto_-_Ultimate_Ninja_5_Coverart.png'},
+  ],
+  ps3:[
+    {title:'Uncharted 3',size:'18GB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/en/thumb/b/b8/Uncharted_3_cover.jpg/220px-Uncharted_3_cover.jpg'},
+    {title:'The Last of Us',size:'22GB',rating:5.0,img:'https://upload.wikimedia.org/wikipedia/en/thumb/4/46/Video_Game_Cover_-_The_Last_of_Us.jpg/220px-Video_Game_Cover_-_The_Last_of_Us.jpg'},
+    {title:'God of War III',size:'16GB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/en/thumb/2/2d/God_of_War_III_cover.jpg/220px-God_of_War_III_cover.jpg'},
+    {title:'Red Dead Redemption',size:'14GB',rating:4.8,img:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Red_Dead_Redemption.jpg/220px-Red_Dead_Redemption.jpg'},
+  ],
+  switch:[
+    {title:'Mario Kart 8 Deluxe',size:'6.8GB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Mario_Kart_8_Deluxe_box_art.jpg/220px-Mario_Kart_8_Deluxe_box_art.jpg'},
+    {title:'Zelda: TotK',size:'16.3GB',rating:5.0,img:'https://upload.wikimedia.org/wikipedia/en/thumb/4/4a/TotK_standard_box_art.jpg/220px-TotK_standard_box_art.jpg'},
+    {title:'Pokémon Scarlet',size:'7.2GB',rating:4.6,img:'https://upload.wikimedia.org/wikipedia/en/thumb/7/71/Pok%C3%A9mon_Scarlet_boxart.png/220px-Pok%C3%A9mon_Scarlet_boxart.png'},
+    {title:'Super Smash Bros Ultimate',size:'14.7GB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/en/thumb/9/9e/Super_Smash_Bros_Ultimate_box_art.jpg/220px-Super_Smash_Bros_Ultimate_box_art.jpg'},
+  ],
+  wii:[
+    {title:'Super Mario Galaxy',size:'4.4GB',rating:5.0,img:'https://upload.wikimedia.org/wikipedia/en/thumb/7/76/SuperMarioGalaxy.jpg/220px-SuperMarioGalaxy.jpg'},
+    {title:'Wii Sports',size:'4.0GB',rating:4.7,img:'https://upload.wikimedia.org/wikipedia/en/thumb/e/e5/Wii_Sports_Europe.jpg/220px-Wii_Sports_Europe.jpg'},
+    {title:'Mario Kart Wii',size:'4.3GB',rating:4.8,img:'https://upload.wikimedia.org/wikipedia/en/thumb/3/3c/MarioKartWiiBoxart.jpg/220px-MarioKartWiiBoxact.jpg'},
+  ],
+  pc:[
+    {title:'GTA V',size:'95GB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a5/Grand_Theft_Auto_V.png/220px-Grand_Theft_Auto_V.png'},
+    {title:'Minecraft Java',size:'4GB',rating:5.0,img:'https://upload.wikimedia.org/wikipedia/en/thumb/4/43/Minecraft_cover.png/220px-Minecraft_cover.png'},
+    {title:'Elden Ring',size:'52GB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/en/thumb/b/b9/Elden_Ring_Box_art.jpg/220px-Elden_Ring_Box_art.jpg'},
+    {title:'FIFA 24',size:'47GB',rating:4.5,img:'https://upload.wikimedia.org/wikipedia/en/thumb/7/7a/EA_SPORTS_FC_24_-_Cover.jpg/220px-EA_SPORTS_FC_24_-_Cover.jpg'},
+  ],
+  cloud:[
+    {title:'Xbox Game Pass Cloud',size:'Stream',rating:4.7,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Xbox_one_logo.svg/220px-Xbox_one_logo.svg.png'},
+    {title:'GeForce NOW',size:'Stream',rating:4.6,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/NVIDIA_logo.svg/220px-NVIDIA_logo.svg.png'},
+    {title:'Amazon Luna',size:'Stream',rating:4.4,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Amazon_icon.svg/220px-Amazon_icon.svg.png'},
+  ],
+  psvita:[
+    {title:'Persona 4 Golden',size:'2.8GB',rating:5.0,img:'https://upload.wikimedia.org/wikipedia/en/thumb/c/c0/Persona_4_Golden_Box_Art.jpg/220px-Persona_4_Golden_Box_Art.jpg'},
+    {title:'Gravity Rush',size:'1.9GB',rating:4.7,img:'https://upload.wikimedia.org/wikipedia/en/thumb/c/c7/Gravity_Rush_Cover.jpg/220px-Gravity_Rush_Cover.jpg'},
+    {title:'Uncharted: Golden Abyss',size:'3.5GB',rating:4.6,img:'https://upload.wikimedia.org/wikipedia/en/thumb/8/87/Uncharted_Golden_Abyss_cover_art.jpg/220px-Uncharted_Golden_Abyss_cover_art.jpg'},
+  ],
+  emu:[
+    {title:'PPSSPP',size:'45MB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/PPSSPP_icon.png/220px-PPSSPP_icon.png'},
+    {title:'PCSX2',size:'120MB',rating:4.8,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/PCSX2_logo.png/220px-PCSX2_logo.png'},
+    {title:'Dolphin Emulator',size:'95MB',rating:4.9,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Dolphin_emulator_logo.svg/220px-Dolphin_emulator_logo.svg.png'},
+  ],
+  mobile:[
+    {title:'PUBG Mobile',size:'2.1GB',rating:4.5,img:'https://upload.wikimedia.org/wikipedia/en/thumb/3/3d/PUBG_Mobile_Cover.jpg/220px-PUBG_Mobile_Cover.jpg'},
+    {title:'Genshin Impact',size:'12GB',rating:4.8,img:'https://upload.wikimedia.org/wikipedia/en/thumb/5/5a/Genshin_Impact_cover.jpg/220px-Genshin_Impact_cover.jpg'},
+  ],
+};
+const FEATURED=[
+  {title:'Astro Bot Rescue',platform:'PSP',glow:'#00c8ff',img:'https://upload.wikimedia.org/wikipedia/en/thumb/8/84/Astro_Bot_cover_art.jpg/220px-Astro_Bot_cover_art.jpg'},
+  {title:'Mario Kart 8 Deluxe',platform:'Switch',glow:'#e0003c',img:'https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Mario_Kart_8_Deluxe_box_art.jpg/220px-Mario_Kart_8_Deluxe_box_art.jpg'},
+  {title:'Elden Ring',platform:'PC',glow:'#f5c842',img:'https://upload.wikimedia.org/wikipedia/en/thumb/b/b9/Elden_Ring_Box_art.jpg/220px-Elden_Ring_Box_art.jpg'},
+  {title:'The Last of Us',platform:'PS3',glow:'#00cc88',img:'https://upload.wikimedia.org/wikipedia/en/thumb/4/46/Video_Game_Cover_-_The_Last_of_Us.jpg/220px-Video_Game_Cover_-_The_Last_of_Us.jpg'},
+];
+const SOCIALS=[
+  {name:'TikTok',icon:'🎵',color:'#ff0055',url:'https://www.tiktok.com/@kiddo_tiktok1'},
+  {name:'YouTube',icon:'▶️',color:'#ff2200',url:'https://youtube.com/@kiddo.gamplay'},
+  {name:'Telegram',icon:'✈️',color:'#0088cc',url:'https://t.me/Kiddo01Bot'},
+  {name:'WhatsApp',icon:'💬',color:'#25d366',url:'https://whatsapp.com/channel/0029VbCF1Ux4CrfalXO1Yh2Z'},
+];
+
+// ─── STATE ────────────────────────────────────────────────────
+let state={
+  themeMode:'auto',
+  loggedIn:false,subscribed:false,noAds:false,
+  featIdx:1,filterPlat:'all',activePlat:'psp',
+  user:{name:'Kiddo User',email:'user@gmail.com',avatar:'🎮',photo:null},
+  editAvatar:'🎮',selGame:null,
+};
+
+// ─── THEME AUTO ───────────────────────────────────────────────
+function setTheme(mode) {
+  state.themeMode = mode;
+  const body = document.body;
+  body.classList.remove('force-dark','force-light');
+  const ind = document.getElementById('theme-indicator');
+  const sub = document.getElementById('theme-sub');
+  const btnAuto = document.getElementById('btn-auto');
+  const btnLight = document.getElementById('btn-light');
+  const btnDark = document.getElementById('btn-dark');
+
+  [btnAuto,btnLight,btnDark].forEach(b => {
+    if(b) { b.style.background='var(--card)'; b.style.color='var(--text)'; b.style.border='1px solid var(--border)'; }
+  });
+
+  if(mode==='dark') {
+    body.classList.add('force-dark');
+    if(ind) ind.textContent='🌙 Mode Sombre activé manuellement';
+    if(sub) sub.textContent='Sombre 🌙';
+    if(btnDark) { btnDark.style.background='var(--accent)'; btnDark.style.color='#fff'; }
+  } else if(mode==='light') {
+    body.classList.add('force-light');
+    if(ind) ind.textContent='☀️ Mode Clair activé manuellement';
+    if(sub) sub.textContent='Clair ☀️';
+    if(btnLight) { btnLight.style.background='var(--accent)'; btnLight.style.color='#fff'; }
+  } else {
+    if(ind) ind.textContent='🔄 Mode automatique (suit le système)';
+    if(sub) sub.textContent='Automatique 🔄';
+    if(btnAuto) { btnAuto.style.background='var(--accent)'; btnAuto.style.color='#fff'; }
+  }
+}
+
+// ─── TOAST ────────────────────────────────────────────────────
+function showToast(msg,color='#00c8ff'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  t.style.color=color;t.style.borderColor=color;
+  t.style.background=color+'22';
+  setTimeout(()=>t.style.display='none',2800);
+}
+
+// ─── TABS ─────────────────────────────────────────────────────
+function setTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if(name==='library') renderLibrary();
+  if(name==='profile') renderProfile();
+}
+
+// ─── GOOGLE LOGIN ─────────────────────────────────────────────
+function startGoogleLogin(){
+  const clientId='265170099658-5dlhk6p5nqb10echli49rjtp0mfbqthu.apps.googleusercontent.com';
+  const redirectUri=encodeURIComponent(window.location.origin+window.location.pathname);
+  const scope=encodeURIComponent('email profile');
+  const url=`https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}&prompt=select_account`;
+  window.location.href=url;
+}
+
+function checkGoogleToken(){
+  const hash=window.location.hash;
+  if(hash&&hash.includes('access_token')){
+    const params=new URLSearchParams(hash.substring(1));
+    const token=params.get('access_token');
+    if(token){
+      fetch('https://www.googleapis.com/oauth2/v3/userinfo?access_token='+token)
+        .then(r=>r.json())
+        .then(userData=>{
+          state.user.name=userData.name||'Utilisateur';
+          state.user.email=userData.email||'';
+          state.user.avatar='👤';
+          state.user.photo=userData.picture||null;
+          history.replaceState(null,null,window.location.pathname);
+          handleLogin();
+          closeModal('modal-login');
+        }).catch(e=>console.log('Erreur:',e));
+    }
+  }
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────
+function handleLogin(){
+  state.loggedIn=true;
+  closeModal('modal-login');
+  document.getElementById('conn-header').style.display='none';
+  const avEl=document.getElementById('avatar-header');
+  avEl.style.display='flex';
+  const emojiEl=document.getElementById('avatar-emoji');
+  if(state.user.photo){
+    avEl.innerHTML=`<img src="${state.user.photo}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>`;
+  } else {
+    emojiEl.textContent=state.user.avatar;
+  }
+  showToast('Connecté avec succès ! 🎉','#00cc88');
+  renderLibrary();renderProfile();
+}
+
+function handleLogout(){
+  state.loggedIn=false;state.subscribed=false;
+  document.getElementById('conn-header').style.display='flex';
+  document.getElementById('avatar-header').style.display='none';
+  document.getElementById('prem-header').style.display='none';
+  setTab('home');showToast('Déconnecté 👋','#ff4444');
+}
+
+function handleDeleteAccount(){
+  state.loggedIn=false;state.subscribed=false;state.noAds=false;
+  state.user={name:'Kiddo User',email:'user@gmail.com',avatar:'🎮',photo:null};
+  document.getElementById('conn-header').style.display='flex';
+  document.getElementById('avatar-header').style.display='none';
+  document.getElementById('prem-header').style.display='none';
+  setTab('home');closeModal('modal-delete');
+  showToast('Compte supprimé','#ff4444');
+}
+
+// ─── PAYMENT ──────────────────────────────────────────────────
+function payWith(method){
+  const methods={
+    wave:{name:'Wave',number:'VOTRE_NUMERO_WAVE',color:'#1BA8FF',emoji:'💛'},
+    orange:{name:'Orange Money',number:'VOTRE_NUMERO_ORANGE',color:'#FF6B00',emoji:'🟠'},
+    mtn:{name:'MTN Money',number:'VOTRE_NUMERO_MTN',color:'#FFD700',emoji:'🟡'},
+    card:{name:'Carte Bancaire',number:'Lien bientôt disponible',color:'#3498DB',emoji:'💳'},
+  };
+  const m=methods[method];
+  alert(`${m.emoji} Paiement via ${m.name}\n\nMontant: 500 F/mois\n\nEnvoyez 500 F au:\n${m.number}\n\nRéférence: KIDDO-${state.user.email||'USER'}\n\nAprès paiement, votre compte sera activé sous 24h.`);
+}
+
+function handleNoAdsClick(){
+  if(!state.loggedIn){openModal('login');return;}
+  openModal('noads');
+}
+
+// ─── DOWNLOAD ─────────────────────────────────────────────────
+function handleDownload(game){
+  if(!state.loggedIn){openModal('login');return;}
+  if(!state.subscribed){openModal('subscribe');return;}
+  state.selGame=game;
+  document.getElementById('dl-img').src=game.img||'';
+  document.getElementById('dl-title').textContent=game.title;
+  document.getElementById('dl-info').textContent=`Taille: ${game.size} • ★ ${game.rating}`;
+  openModal('modal-download');
+}
+
+function confirmDownload(){
+  closeModal('modal-download');
+  showToast('Téléchargement lancé ! 🎮','#00c8ff');
+}
+
+// ─── PROFILE EDIT ─────────────────────────────────────────────
+function openEdit(){
+  state.editAvatar=state.user.avatar;
+  document.getElementById('edit-name').value=state.user.name;
+  document.getElementById('char-count').textContent=state.user.name.length+'/30';
+  const prev=document.getElementById('av-preview');
+  if(state.user.photo){
+    prev.innerHTML=`<img src="${state.user.photo}" style="width:100%;height:100%;object-fit:cover;"/>`;
+  } else {
+    prev.textContent=state.editAvatar;
+  }
+  const grid=document.getElementById('avatar-grid');
+  grid.innerHTML=AVATARS.map(av=>`
+    <div class="av-option${av===state.editAvatar?' selected':''}" onclick="selectAvatar('${av}')">${av}</div>`).join('');
+  openModal('modal-edit');
+}
+
+function selectAvatar(av){
+  state.editAvatar=av;
+  state.user.photo=null;
+  document.getElementById('av-preview').textContent=av;
+  document.querySelectorAll('.av-option').forEach(el=>el.classList.toggle('selected',el.textContent===av));
+}
+
+function saveProfile(){
+  const name=document.getElementById('edit-name').value.trim();
+  state.user.name=name||state.user.name;
+  state.user.avatar=state.editAvatar;
+  const avEl=document.getElementById('avatar-header');
+  avEl.innerHTML=`<span id="avatar-emoji">${state.user.avatar}</span>`;
+  closeModal('modal-edit');
+  renderProfile();showToast('Profil mis à jour ✅','#00cc88');
+}
+
+// ─── SEARCH ───────────────────────────────────────────────────
+function handleSearch(v){
+  document.getElementById('search-games').value=v;
+  if(v) setTab('games');
+  renderGames();
+}
+
+// ─── FEATURED ─────────────────────────────────────────────────
+function renderFeatured(){
+  const wrap=document.getElementById('featured-wrap');
+  const dots=document.getElementById('feat-dots');
+  wrap.innerHTML='';dots.innerHTML='';
+  FEATURED.forEach((f,i)=>{
+    const card=document.createElement('div');
+    card.className='feat-card';
+    card.innerHTML=`<img src="${f.img}" alt="${f.title}" onerror="this.src='https://via.placeholder.com/116x158/0a1628/00c8ff?text=🎮'"/>
+      <div class="feat-label" style="color:${f.glow};display:none;">${f.platform}</div>`;
+    card.onclick=()=>handleDownload(f);
+    wrap.appendChild(card);
+    const dot=document.createElement('div');
+    dot.className='dot'+(i===state.featIdx?' active':'');
+    dot.style.width=i===state.featIdx?'18px':'6px';
+    dot.onclick=()=>{state.featIdx=i;updateFeatured();};
+    dots.appendChild(dot);
+  });
+  updateFeatured();
+}
+
+function updateFeatured(){
+  const cards=document.querySelectorAll('.feat-card');
+  const dots=document.querySelectorAll('.dot');
+  cards.forEach((c,i)=>{
+    const off=i-state.featIdx;const isC=off===0;
+    c.style.transform=`translateX(${off*108}px) scale(${isC?1.1:0.85})`;
+    c.style.opacity=Math.abs(off)>1?'0':isC?'1':'0.55';
+    c.style.zIndex=isC?'10':'5';
+    c.style.borderColor=isC?FEATURED[i].glow:'var(--border)';
+    c.style.filter=isC?`drop-shadow(0 0 20px ${FEATURED[i].glow})`:'none';
+    c.querySelector('.feat-label').style.display=isC?'block':'none';
+  });
+  dots.forEach((d,i)=>{d.classList.toggle('active',i===state.featIdx);d.style.width=i===state.featIdx?'18px':'6px';});
+}
+
+// ─── PLATFORMS ────────────────────────────────────────────────
+function renderPlatforms(){
+  document.getElementById('plat-grid').innerHTML=PLATFORMS.map(p=>`
+    <div class="plat-btn" style="border-color:${p.color}55;" onclick="setFilterAndGo('${p.id}')">
+      <span class="plat-icon">${p.icon}</span>
+      <span class="plat-label" style="color:${p.color};">${p.label}</span>
+    </div>`).join('');
+}
+
+function setFilterAndGo(id){
+  state.activePlat=id;state.filterPlat=id;
+  setTab('games');renderGames();renderFilterPills();
+}
+
+// ─── SOCIALS ──────────────────────────────────────────────────
+function renderSocials(){
+  document.getElementById('socials-row').innerHTML=SOCIALS.map(s=>`
+    <a href="${s.url}" target="_blank" class="social-btn" style="border-color:${s.color}44;color:${s.color};">
+      <span class="social-icon">${s.icon}</span>${s.name}
+    </a>`).join('');
+}
+
+// ─── FILTER PILLS ─────────────────────────────────────────────
+function renderFilterPills(){
+  const all=[{id:'all',label:'Tous',icon:'🎯',color:'var(--accent)'},...PLATFORMS];
+  document.getElementById('filter-row').innerHTML=all.map(p=>`
+    <button class="pill" id="pill-${p.id}"
+      style="color:${state.filterPlat===p.id?'#fff':p.color};background:${state.filterPlat===p.id?p.color:'var(--card)'};border-color:${p.color}55;"
+      onclick="setFilter('${p.id}')">${p.icon} ${p.label}</button>`).join('');
+}
+
+function setFilter(id){state.filterPlat=id;renderGames();renderFilterPills();}
+
+// ─── GAMES ────────────────────────────────────────────────────
+function renderGames(){
+  const q=(document.getElementById('search-games')?.value||'').toLowerCase();
+  const all=Object.entries(GAMES).flatMap(([p,gs])=>gs.map(g=>({...g,platform:p})));
+  const list=(q||state.filterPlat!=='all')
+    ?all.filter(g=>g.title.toLowerCase().includes(q)&&(state.filterPlat==='all'||g.platform===state.filterPlat))
+    :(GAMES[state.activePlat]||[]).map(g=>({...g,platform:state.activePlat}));
+  document.getElementById('games-list').innerHTML=list.map(g=>`
+    <div class="game-card">
+      <img class="game-img" src="${g.img}" alt="${g.title}" onerror="this.src='https://via.placeholder.com/56x76/0a1628/00c8ff?text=🎮'"/>
+      <div style="flex:1;min-width:0;">
+        <div class="game-title">${g.title}</div>
+        <div class="game-meta">
+          <div class="game-tag" style="color:var(--accent);border-color:rgba(0,200,255,.4);background:rgba(0,200,255,.12);">
+            ${PLATFORMS.find(p=>p.id===g.platform)?.label||g.platform}</div>
+          <span class="game-size">${g.size}</span>
+          <span class="game-rating">★ ${g.rating}</span>
+        </div>
+      </div>
+      <button class="dl-btn" onclick='handleDownload(${JSON.stringify(g)})'>⬇️ Get</button>
+    </div>`).join('');
+}
+
+// ─── LIBRARY ──────────────────────────────────────────────────
+function renderLibrary(){
+  const c=document.getElementById('lib-content');
+  if(!state.loggedIn){
+    c.innerHTML=`<div style="font-size:60px;margin-bottom:18px;">📚</div>
+      <div style="font-weight:900;font-size:20px;color:var(--accent);margin-bottom:10px;">Ta Bibliothèque</div>
+      <div style="color:var(--sub);font-size:14px;margin-bottom:22px;">Connecte-toi pour voir tes jeux</div>
+      <button class="big-btn" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;" onclick="openModal('login')">Se connecter</button>`;
+  } else if(!state.subscribed){
+    c.innerHTML=`<div style="font-size:60px;margin-bottom:18px;">📚</div>
+      <div style="font-weight:900;font-size:20px;color:var(--accent);margin-bottom:10px;">Ta Bibliothèque</div>
+      <div style="color:var(--sub);font-size:14px;margin-bottom:22px;">Abonne-toi pour télécharger</div>
+      <button class="big-btn" style="background:linear-gradient(135deg,var(--gold),#ff9900);color:#000;" onclick="openModal('subscribe')">👑 S'abonner — 500 F/mois</button>`;
+  } else {
+    c.innerHTML=`<div style="font-size:60px;margin-bottom:18px;">📚</div>
+      <div style="color:var(--sub);font-size:14px;text-align:center;">Aucun téléchargement pour l'instant.<br/>Explore et commence à télécharger !</div>`;
+  }
+}
+
+// ─── PROFILE ──────────────────────────────────────────────────
+function renderProfile(){
+  const c=document.getElementById('profile-content');
+  if(!state.loggedIn){
+    c.innerHTML=`<div class="center-view">
+      <div style="font-size:60px;margin-bottom:18px;">👤</div>
+      <div style="font-weight:900;font-size:18px;color:var(--accent);margin-bottom:20px;">Mon Compte</div>
+      <button class="big-btn" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;" onclick="openModal('login')">Se connecter avec Google</button>
+    </div>`;return;
+  }
+  const u=state.user;
+  const avatarHtml=u.photo
+    ?`<img src="${u.photo}" style="width:100%;height:100%;object-fit:cover;"/>`
+    :`${u.avatar}`;
+  c.innerHTML=`
+    <div class="glass-card profile-card">
+      <div style="position:relative;display:inline-block;margin-bottom:4px;">
+        <div class="avatar-lg">${avatarHtml}
+          <button class="edit-btn" onclick="openEdit()">✏️</button>
+        </div>
+      </div>
+      <div class="profile-name">${u.name}</div>
+      <div class="profile-email">${u.email}</div>
+      ${state.subscribed?`<div class="prem-badge-lg" style="border:1px solid var(--gold);background:rgba(245,200,66,.15);color:var(--gold);">👑 Membre Premium</div>`:''}
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div style="font-size:20px;margin-bottom:3px;">⬇️</div><div class="stat-val">0</div><div class="stat-lbl">Téléch.</div></div>
+      <div class="stat-card"><div style="font-size:20px;margin-bottom:3px;">👑</div><div class="stat-val">${state.subscribed?'Actif':'Non'}</div><div class="stat-lbl">Abonnement</div></div>
+      <div class="stat-card"><div style="font-size:20px;margin-bottom:3px;">🚫</div><div class="stat-val">${state.noAds?'Oui':'Non'}</div><div class="stat-lbl">Sans pubs</div></div>
+    </div>
+    ${[
+      {i:'✏️',l:'Modifier le profil',c:'var(--accent)',a:`openEdit()`},
+      {i:'👑',l:state.subscribed?'Abonnement actif ✅':"S'abonner — 500 F/mois",c:'var(--gold)',a:`${!state.subscribed?"openModal('subscribe')":'void 0'}`},
+      {i:'🚫',l:state.noAds?'Sans pubs actif ✅':'Supprimer les pubs — 5 000 F',c:'#ff6b00',a:`${!state.noAds?"openModal('noads')":'void 0'}`},
+      {i:'⚙️',l:'Paramètres',c:'var(--sub)',a:`openModal('settings')`},
+      {i:'🚪',l:'Déconnexion',c:'#ff6666',a:`handleLogout()`},
+      {i:'🗑️',l:'Supprimer le compte',c:'#ff2222',a:`openModal('delete')`},
+    ].map(item=>`<div class="opt-row" onclick="${item.a}"><span style="font-size:20px;">${item.i}</span><span class="opt-label" style="color:${item.c};">${item.l}</span><span class="opt-arrow">›</span></div>`).join('')}
+    <div style="font-size:12px;color:var(--sub);margin:18px 0 10px;letter-spacing:1px;font-weight:700;">NOUS SUIVRE</div>
+    <div class="socials-grid">
+      ${SOCIALS.map(s=>`<a href="${s.url}" target="_blank" class="social-card" style="border-color:${s.color}44;color:${s.color};">
+        <div style="font-size:24px;margin-bottom:5px;">${s.icon}</div>${s.name}</a>`).join('')}
+    </div>
+    <div class="footer-txt">Kiddo Services v1.0 — GAME Lv-UP © 2025</div>`;
+}
+
+// ─── MODALS ───────────────────────────────────────────────────
+function openModal(id){const el=document.getElementById('modal-'+id);if(el)el.classList.add('open');}
+function closeModal(id){const el=document.getElementById(id)||document.getElementById('modal-'+id);if(el)el.classList.remove('open');}
+function closeModalOnBg(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+
+// ─── INIT ─────────────────────────────────────────────────────
+window.onload=()=>{
+  checkGoogleToken();
+  renderPlatforms();renderSocials();renderFeatured();
+  renderFilterPills();renderGames();renderLibrary();renderProfile();
+  setInterval(()=>{state.featIdx=(state.featIdx+1)%FEATURED.length;updateFeatured();},3500);
+};
+</script>
+</body>
+</html>
